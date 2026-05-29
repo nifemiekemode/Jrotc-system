@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFAH JROTC — Command Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #122040;
+    --gold: #c9a84c;
+    --gold2: #f0d080;
+    --cream: #f5f0e8;
+    --white: #ffffff;
+    --red: #c0392b;
+    --green: #1a7a4a;
+    --muted: #8a9ab5;
+    --border: rgba(201,168,76,0.3);
+    --card: rgba(255,255,255,0.04);
+    --font-display: 'Playfair Display', serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-body: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── LOGIN SCREEN ─── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 0;
+  }
+  .login-box {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 48px 52px;
+    width: 420px;
+    max-width: 95vw;
+    text-align: center;
+    box-shadow: 0 0 80px rgba(201,168,76,0.08);
+  }
+  .login-emblem {
+    font-size: 40px; margin-bottom: 16px;
+  }
+  .login-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .login-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+  .login-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: left;
+    display: block;
+    margin-bottom: 8px;
+    margin-top: 20px;
+  }
+  .login-select, .login-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-select option { background: var(--navy2); }
+  .login-input:focus, .login-select:focus { border-color: var(--gold); }
+  .login-btn {
+    width: 100%;
+    margin-top: 28px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .login-btn:hover { background: var(--gold2); transform: translateY(-1px); }
+  .login-error {
+    color: #e74c3c;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-top: 12px;
+    min-height: 16px;
+  }
+
+  /* ─── APP SHELL ─── */
+  #app { display: none; min-height: 100vh; }
+
+  /* ─── TOP NAV ─── */
+  #topnav {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-brand {
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+  .nav-brand span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+  }
+  .nav-right {
+    display: flex; align-items: center; gap: 18px;
+  }
+  .nav-user {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-logout {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 6px 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .nav-logout:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ─── SIDEBAR + CONTENT ─── */
+  #layout { display: flex; min-height: calc(100vh - 58px); }
+
+  #sidebar {
+    width: 220px;
+    background: var(--navy2);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 58px;
+    height: calc(100vh - 58px);
+    overflow-y: auto;
+  }
+  .sidebar-section {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 0 20px;
+    margin: 20px 0 8px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cream);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .sidebar-item:hover { background: rgba(201,168,76,0.06); color: var(--gold); }
+  .sidebar-item.active { border-left-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+  .sidebar-icon { font-size: 14px; width: 18px; text-align: center; }
+
+  #content { flex: 1; padding: 32px 36px; min-width: 0; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 30px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .page-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-gold { background: var(--gold); color: var(--navy); font-weight: 600; }
+  .btn-gold:hover { background: var(--gold2); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--cream); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-red { background: var(--red); color: white; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-sm { padding: 6px 12px; font-size: 10px; }
+
+  /* ─── FORMS ─── */
+  .form-row { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 160px; }
+  .form-group label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-group select option { background: var(--navy2); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--gold);
+  }
+
+  /* ─── TABLE ─── */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tbl td {
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    vertical-align: middle;
+  }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: rgba(201,168,76,0.04); }
+
+  /* ─── BADGES ─── */
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .badge-gold { background: rgba(201,168,76,0.2); color: var(--gold); }
+  .badge-green { background: rgba(26,122,74,0.25); color: #4caf80; }
+  .badge-red { background: rgba(192,57,43,0.25); color: #e57373; }
+  .badge-blue { background: rgba(41,128,185,0.25); color: #74b9e8; }
+  .badge-grey { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+  /* ─── CHANGELOG ─── */
+  .changelog-entry {
+    border-left: 2px solid var(--border);
+    padding: 8px 0 8px 14px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .changelog-entry .who {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gold);
+  }
+  .changelog-entry .when {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: 10px;
+  }
+  .changelog-entry .what { color: var(--cream); margin-top: 3px; font-size: 12px; }
+
+  /* ─── TABS ─── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .tab {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--cream); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ─── STATS ROW ─── */
+  .stats-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 22px;
+    flex: 1; min-width: 120px;
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ─── CALENDAR ─── */
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .cal-day-header {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: center;
+    padding: 6px 0;
+    text-transform: uppercase;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 3px;
+    padding: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 54px;
+    position: relative;
+  }
+  .cal-day:hover { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .cal-day.today { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+  .cal-day.has-event::after {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: absolute; bottom: 4px; right: 4px;
+  }
+  .cal-day.deadline::after { background: #e74c3c; }
+  .cal-day.empty { border-color: transparent; cursor: default; }
+  .cal-day-num { color: var(--cream); }
+  .cal-event-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); display: inline-block; margin: 1px; }
+
+  /* ─── PRINT STYLES ─── */
+  @media print {
+    body { background: white !important; color: black !important; }
+    #login-screen, #topnav, #sidebar, .no-print { display: none !important; }
+    #app { display: block !important; }
+    #layout { display: block; }
+    #content { padding: 0; }
+    .print-page { page-break-before: always; }
+    .card { border: 1px solid #ccc !important; background: white !important; }
+    .page-title, .card-title { color: black !important; }
+    .tbl th { color: black !important; border-bottom: 2px solid black !important; }
+    .tbl td { color: black !important; }
+    .badge { border: 1px solid #999 !important; color: black !important; background: white !important; }
+    .btn { display: none !important; }
+    #content > *:not(.print-only) { display: none; }
+    .print-only { display: block !important; }
+  }
+
+  .print-roster {
+    display: none;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ─── MODALS ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    width: 520px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ─── ALERT ─── */
+  .alert {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--navy2);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 14px 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--gold);
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .alert.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── RIBBON BADGES ─── */
+  .ribbon-badge {
+    display: inline-block;
+    width: 28px; height: 16px;
+    border-radius: 2px;
+    margin: 1px;
+    vertical-align: middle;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ─── PAGE SECTIONS (hidden by default) ─── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* ─── DEADLINE INDICATOR ─── */
+  .deadline-bar {
+    height: 3px;
+    background: linear-gradient(to right, var(--green), var(--gold), var(--red));
+    border-radius: 2px;
+    margin-top: 4px;
+  }
+  .deadline-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .deadline-item:last-child { border-bottom: none; }
+  .deadline-name { font-size: 13px; color: var(--cream); }
+  .deadline-due { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .deadline-status { font-family: var(--font-mono); font-size: 10px; }
+  .days-left { font-family: var(--font-display); font-size: 20px; color: var(--gold); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-emblem">✦</div>
+    <div class="login-title">AFAH JROTC</div>
+    <div class="login-sub">AY 2026–2027 · Command System</div>
+
+    <label class="login-label">Select Your Position</label>
+    <select class="login-select" id="login-role">
+      <option value="">— Select Position —</option>
+      <option value="BC">BC — Battalion Commander (Angel Weatherspoon)</option>
+      <option value="XO">XO — Executive Officer (Oluwanifemi Ekemode)</option>
+      <option value="CSM">CSM — Command Sergeant Major (Victoria Moreno)</option>
+      <option value="S1">S1 — Personnel (Xiu Chen)</option>
+      <option value="S3">S3 — Operations (Jayveon Baskerville Bolar)</option>
+      <option value="S4">S4 — Logistics (Dominick DeMarco)</option>
+      <option value="S5">S5 — Civil Affairs (London Mimms)</option>
+      <option value="S6">S6 — Signal (Davontae Davis)</option>
+      <option value="ALPHA_CDR">Alpha CO CDR (Briella Cuoco)</option>
+      <option value="BRAVO_CDR">Bravo CO CDR (Eunice Adekola)</option>
+      <option value="BRIGADE">Brigade OFC (Carolina O.)</option>
+    </select>
+
+    <label class="login-label">Passcode</label>
+    <input class="login-input" id="login-pass" type="password" placeholder="Enter your passcode" maxlength="20">
+
+    <button class="login-btn" onclick="doLogin()">ACCESS SYSTEM</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════ -->
+<div id="app">
+  <!-- TOP NAV -->
+  <div id="topnav">
+    <div class="nav-brand">
+      ✦ AFAH JROTC
+      <span>AY 2026–2027 · Command Management System</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user" id="nav-user-label">—</div>
+      <button class="nav-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div id="layout">
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sidebar-section">Command</div>
+      <div class="sidebar-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="sidebar-icon">⊞</span> Dashboard
+      </div>
+      <div class="sidebar-item" onclick="showPage('changelog')" id="nav-changelog">
+        <span class="sidebar-icon">◎</span> Change Log
+      </div>
+
+      <div class="sidebar-section">Cadets</div>
+      <div class="sidebar-item" onclick="showPage('roster')" id="nav-roster">
+        <span class="sidebar-icon">◈</span> Cadet Roster
+      </div>
+      <div class="sidebar-item" onclick="showPage('attendance')" id="nav-attendance">
+        <span class="sidebar-icon">◻</span> Attendance
+      </div>
+      <div class="sidebar-item" onclick="showPage('behavior')" id="nav-behavior">
+        <span class="sidebar-icon">◆</span> Behavior Log
+      </div>
+      <div class="sidebar-item" onclick="showPage('evaluation')" id="nav-evaluation">
+        <span class="sidebar-icon">◇</span> Evaluations
+      </div>
+      <div class="sidebar-item" onclick="showPage('uniform')" id="nav-uniform">
+        <span class="sidebar-icon">◈</span> Uniform Log
+      </div>
+      <div class="sidebar-item" onclick="showPage('ribbons')" id="nav-ribbons">
+        <span class="sidebar-icon">✦</span> Ribbons & Ranks
+      </div>
+
+      <div class="sidebar-section">Schedule</div>
+      <div class="sidebar-item" onclick="showPage('calendar')" id="nav-calendar">
+        <span class="sidebar-icon">▦</span> Calendar
+      </div>
+      <div class="sidebar-item" onclick="showPage('deadlines')" id="nav-deadlines">
+        <span class="sidebar-icon">▷</span> Deadlines
+      </div>
+      <div class="sidebar-item" onclick="showPage('events')" id="nav-events">
+        <span class="sidebar-icon">★</span> Events
+      </div>
+      <div class="sidebar-item" onclick="showPage('birthdays')" id="nav-birthdays">
+        <span class="sidebar-icon">♦</span> Birthdays
+      </div>
+
+      <div class="sidebar-section">Print</div>
+      <div class="sidebar-item" onclick="showPage('print')" id="nav-print">
+        <span class="sidebar-icon">⊡</span> Print Rosters
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-sub">Overview · AY 2026–2027</div>
+          </div>
+        </div>
+
+        <div class="stats-row" id="dash-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-cadets">0</div>
+            <div class="stat-label">Total Cadets</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-events">0</div>
+            <div class="stat-label">Upcoming Events</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-deadlines">0</div>
+            <div class="stat-label">Active Deadlines</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-behaviors">0</div>
+            <div class="stat-label">Behavior Logs</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap;">
+          <div class="card">
+            <div class="card-title">Upcoming Deadlines</div>
+            <div id="dash-deadlines-list">
+              <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No deadlines yet.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Recent Change Log</div>
+            <div id="dash-changelog-list">
+              <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No changes logged yet.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Upcoming Events</div>
+            <div id="dash-events-list">
+              <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No events yet.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Upcoming Birthdays</div>
+            <div id="dash-birthdays-list">
+              <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No birthdays logged yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CHANGE LOG ── -->
+      <div class="page-section" id="page-changelog">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Change Log</div>
+            <div class="page-sub">All edits · Visible to entire leadership</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">System Log</div>
+          <div id="changelog-container">
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No changes recorded yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CADET ROSTER ── -->
+      <div class="page-section" id="page-roster">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Cadet Roster</div>
+            <div class="page-sub">All companies · Freshman to Senior</div>
+          </div>
+          <div style="display:flex;gap:10px;" class="no-print">
+            <button class="btn btn-gold" onclick="openModal('modal-add-cadet')">+ Add Cadet</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="switchRosterTab('all')">All Cadets</div>
+          <div class="tab" onclick="switchRosterTab('alpha')">Alpha Co.</div>
+          <div class="tab" onclick="switchRosterTab('bravo')">Bravo Co.</div>
+        </div>
+
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl" id="roster-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Name</th>
+                  <th>Grade</th>
+                  <th>Company</th>
+                  <th>Squad</th>
+                  <th>Position</th>
+                  <th>Status</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody">
+                <tr><td colspan="8" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No cadets added yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ATTENDANCE ── -->
+      <div class="page-section" id="page-attendance">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Attendance</div>
+            <div class="page-sub">Formation & class attendance log</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-session')">+ New Formation/Session</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Attendance Sessions</div>
+          <div id="sessions-list">
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No sessions logged yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BEHAVIOR ── -->
+      <div class="page-section" id="page-behavior">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Behavior Log</div>
+            <div class="page-sub">Conduct, commendations & corrections</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-behavior')">+ Log Entry</button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Cadet</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Logged By</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="behavior-tbody">
+                <tr><td colspan="6" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No entries yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EVALUATION ── -->
+      <div class="page-section" id="page-evaluation">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Evaluations</div>
+            <div class="page-sub">Cadet performance evaluations</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-eval')">+ New Evaluation</button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Cadet</th>
+                  <th>Category</th>
+                  <th>Score</th>
+                  <th>Notes</th>
+                  <th>Evaluated By</th>
+                  <th class="no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="eval-tbody">
+                <tr><td colspan="7" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No evaluations yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── UNIFORM ── -->
+      <div class="page-section" id="page-uniform">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Uniform Log</div>
+            <div class="page-sub">Inspection records & compliance tracking</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-uniform')">+ Log Inspection</button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Cadet</th>
+                  <th>Cover</th>
+                  <th>Shirt</th>
+                  <th>Trousers</th>
+                  <th>Boots</th>
+                  <th>Ribbons</th>
+                  <th>Nametape</th>
+                  <th>Score</th>
+                  <th>Notes</th>
+                  <th class="no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="uniform-tbody">
+                <tr><td colspan="11" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No inspections logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIBBONS ── -->
+      <div class="page-section" id="page-ribbons">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Ribbons & Rankings</div>
+            <div class="page-sub">Awards, ribbons, rank assignments</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-ribbon')">+ Award Ribbon</button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Cadet</th>
+                  <th>Current Rank</th>
+                  <th>Ribbons Awarded</th>
+                  <th>Date</th>
+                  <th>Awarded By</th>
+                  <th class="no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="ribbon-tbody">
+                <tr><td colspan="6" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No ribbon records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CALENDAR ── -->
+      <div class="page-section" id="page-calendar">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Calendar</div>
+            <div class="page-sub">AY 2026–2027 · All events & deadlines</div>
+          </div>
+          <div class="no-print" style="display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-outline btn-sm" onclick="calPrev()">◀</button>
+            <span id="cal-month-label" style="font-family:var(--font-mono);font-size:12px;color:var(--gold);min-width:130px;text-align:center;"></span>
+            <button class="btn btn-outline btn-sm" onclick="calNext()">▶</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="card" id="cal-day-detail" style="display:none;">
+          <div class="card-title" id="cal-detail-title">Selected Day</div>
+          <div id="cal-detail-body"></div>
+        </div>
+      </div>
+
+      <!-- ── DEADLINES ── -->
+      <div class="page-section" id="page-deadlines">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Deadlines</div>
+            <div class="page-sub">Tasks due — submit 3 days early minimum</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-deadline')">+ Add Deadline</button>
+        </div>
+        <div class="card" style="background:rgba(201,168,76,0.05);border-color:var(--gold);">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:1px;">
+            ⚠ STANDING RULE — All tasks must be submitted a minimum of 3 days before the deadline date. Plan accordingly.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Active Deadlines</div>
+          <div id="deadlines-list">
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No deadlines yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EVENTS ── -->
+      <div class="page-section" id="page-events">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Events</div>
+            <div class="page-sub">Military Ball, Inspections, Ceremonies & more</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-event')">+ Add Event</button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Location</th>
+                  <th>Notes</th>
+                  <th>Added By</th>
+                  <th class="no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody">
+                <tr><td colspan="7" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No events yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BIRTHDAYS ── -->
+      <div class="page-section" id="page-birthdays">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Staff Birthdays</div>
+            <div class="page-sub">Cadet & leadership birthdays</div>
+          </div>
+          <button class="btn btn-gold no-print" onclick="openModal('modal-add-birthday')">+ Add Birthday</button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Position</th>
+                  <th>Birthday</th>
+                  <th>Days Away</th>
+                  <th class="no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="birthdays-tbody">
+                <tr><td colspan="5" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No birthdays logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PRINT ROSTERS ── -->
+      <div class="page-section" id="page-print">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Print Rosters</div>
+            <div class="page-sub">Formation & attendance sheets · Print-ready</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+          <div class="card" style="cursor:pointer;transition:border-color 0.2s;" onmouseenter="this.style.borderColor='var(--gold)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div class="card-title">Alpha Company Roster</div>
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;margin-bottom:16px;">Seniors & Juniors · Full formation sheet with uniform/tardiness columns</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" onclick="printRoster('alpha')">🖨 Print Alpha</button>
+              <button class="btn btn-outline btn-sm" onclick="previewRoster('alpha')">👁 Preview</button>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer;transition:border-color 0.2s;" onmouseenter="this.style.borderColor='var(--gold)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div class="card-title">Bravo Company Roster</div>
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;margin-bottom:16px;">Freshmen & Sophomores · Full formation sheet with uniform/tardiness columns</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" onclick="printRoster('bravo')">🖨 Print Bravo</button>
+              <button class="btn btn-outline btn-sm" onclick="previewRoster('bravo')">👁 Preview</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Full Battalion Roster</div>
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;margin-bottom:16px;">All companies combined · Master roster</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" onclick="printRoster('all')">🖨 Print All</button>
+              <button class="btn btn-outline btn-sm" onclick="previewRoster('all')">👁 Preview</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Blank Formation Sheet</div>
+            <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;margin-bottom:16px;">Empty form to fill in by hand during formation</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" onclick="printBlankRoster()">🖨 Print Blank</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROSTER PREVIEW AREA -->
+        <div id="roster-preview-area" style="display:none;" class="card">
+          <div class="card-title" id="preview-title">Preview</div>
+          <div id="roster-preview-content"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- ADD CADET -->
+<div class="modal-overlay" id="modal-add-cadet">
+  <div class="modal">
+    <div class="modal-title">Add Cadet</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" id="c-fname" placeholder="First">
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" id="c-lname" placeholder="Last">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Rank</label>
+        <select id="c-rank">
+          <option>CDT (Cadet)</option>
+          <option>PVT</option><option>PFC</option><option>CPL</option>
+          <option>SGT</option><option>SSG</option><option>SFC</option>
+          <option>1SG</option><option>CSM</option>
+          <option>2LT</option><option>1LT</option><option>CPT</option><option>LTC</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Grade</label>
+        <select id="c-grade">
+          <option>9th (Freshman)</option>
+          <option>10th (Sophomore)</option>
+          <option>11th (Junior)</option>
+          <option>12th (Senior)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Company</label>
+        <select id="c-company">
+          <option value="alpha">Alpha</option>
+          <option value="bravo">Bravo</option>
+          <option value="staff">Staff/HQ</option>
+          <option value="special">Special Teams</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Squad</label>
+        <select id="c-squad">
+          <option>SQ1</option><option>SQ2</option><option>SQ3</option><option>SQ4</option>
+          <option>N/A</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Position / Role</label>
+        <input type="text" id="c-position" placeholder="e.g. Squad Leader, Rifleman...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-cadet')">Cancel</button>
+      <button class="btn btn-gold" onclick="addCadet()">Add Cadet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SESSION (ATTENDANCE) -->
+<div class="modal-overlay" id="modal-add-session">
+  <div class="modal">
+    <div class="modal-title">New Formation / Session</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Session Name</label>
+        <input type="text" id="s-name" placeholder="e.g. Morning Formation, PT, Drill">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="s-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Company</label>
+        <select id="s-company">
+          <option value="all">All / Battalion</option>
+          <option value="alpha">Alpha Co.</option>
+          <option value="bravo">Bravo Co.</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="s-type">
+          <option>Formation</option>
+          <option>PT</option>
+          <option>Drill Practice</option>
+          <option>Class</option>
+          <option>Event</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-session')">Cancel</button>
+      <button class="btn btn-gold" onclick="addSession()">Create Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD BEHAVIOR -->
+<div class="modal-overlay" id="modal-add-behavior">
+  <div class="modal">
+    <div class="modal-title">Log Behavior Entry</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="b-date">
+      </div>
+      <div class="form-group">
+        <label>Cadet Name</label>
+        <input type="text" id="b-cadet" placeholder="Full name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Entry Type</label>
+        <select id="b-type">
+          <option value="commendation">⭐ Commendation / Positive</option>
+          <option value="correction">⚠ Correction / Negative</option>
+          <option value="tardiness">⏱ Tardiness</option>
+          <option value="uniform">👔 Uniform Issue</option>
+          <option value="insubordination">🔴 Insubordination</option>
+          <option value="leadership">🌟 Leadership Display</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="b-desc" rows="3" placeholder="Describe the incident or commendation..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-behavior')">Cancel</button>
+      <button class="btn btn-gold" onclick="addBehavior()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVALUATION -->
+<div class="modal-overlay" id="modal-add-eval">
+  <div class="modal">
+    <div class="modal-title">New Evaluation</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="ev-date">
+      </div>
+      <div class="form-group">
+        <label>Cadet Name</label>
+        <input type="text" id="ev-cadet" placeholder="Full name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="ev-cat">
+          <option>Leadership</option>
+          <option>Physical Fitness</option>
+          <option>Drill & Ceremony</option>
+          <option>Uniform Inspection</option>
+          <option>Academic</option>
+          <option>Character & Conduct</option>
+          <option>Overall Performance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Score (1–100)</label>
+        <input type="number" id="ev-score" min="1" max="100" placeholder="85">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="ev-notes" rows="3" placeholder="Evaluation notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-eval')">Cancel</button>
+      <button class="btn btn-gold" onclick="addEval()">Save Evaluation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD UNIFORM INSPECTION -->
+<div class="modal-overlay" id="modal-add-uniform">
+  <div class="modal">
+    <div class="modal-title">Log Uniform Inspection</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="u-date">
+      </div>
+      <div class="form-group">
+        <label>Cadet Name</label>
+        <input type="text" id="u-cadet" placeholder="Full name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Cover (Hat)</label>
+        <select id="u-cover"><option>✓ Pass</option><option>✗ Fail</option><option>N/A</option></select>
+      </div>
+      <div class="form-group">
+        <label>Shirt</label>
+        <select id="u-shirt"><option>✓ Pass</option><option>✗ Fail</option><option>N/A</option></select>
+      </div>
+      <div class="form-group">
+        <label>Trousers</label>
+        <select id="u-trousers"><option>✓ Pass</option><option>✗ Fail</option><option>N/A</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Boots</label>
+        <select id="u-boots"><option>✓ Pass</option><option>✗ Fail</option><option>N/A</option></select>
+      </div>
+      <div class="form-group">
+        <label>Ribbons Correct</label>
+        <select id="u-ribbons"><option>✓ Pass</option><option>✗ Fail</option><option>N/A</option></select>
+      </div>
+      <div class="form-group">
+        <label>Nametape</label>
+        <select id="u-nametape"><option>✓ Pass</option><option>✗ Fail</option><option>N/A</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:0 0 150px;">
+        <label>Overall Score</label>
+        <input type="number" id="u-score" min="0" max="100" placeholder="90">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <input type="text" id="u-notes" placeholder="e.g. boots unshined, left nameplate">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-uniform')">Cancel</button>
+      <button class="btn btn-gold" onclick="addUniform()">Save Inspection</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RIBBON -->
+<div class="modal-overlay" id="modal-add-ribbon">
+  <div class="modal">
+    <div class="modal-title">Award Ribbon / Update Rank</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Cadet Name</label>
+        <input type="text" id="r-cadet" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label>Current Rank</label>
+        <select id="r-rank">
+          <option>CDT</option><option>PVT</option><option>PFC</option><option>CPL</option>
+          <option>SGT</option><option>SSG</option><option>SFC</option><option>1SG</option>
+          <option>CSM</option><option>2LT</option><option>1LT</option><option>CPT</option><option>LTC</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ribbon(s) Awarded</label>
+        <input type="text" id="r-ribbons" placeholder="e.g. Academic Excellence, Service, Drill Team">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="r-date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-ribbon')">Cancel</button>
+      <button class="btn btn-gold" onclick="addRibbon()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DEADLINE -->
+<div class="modal-overlay" id="modal-add-deadline">
+  <div class="modal">
+    <div class="modal-title">Add Deadline</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Task Name</label>
+        <input type="text" id="dl-name" placeholder="e.g. S1 Roster Submission, OPORDs Due">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="dl-date">
+      </div>
+      <div class="form-group">
+        <label>Assigned To</label>
+        <select id="dl-assign">
+          <option>All Staff</option>
+          <option>BC</option><option>XO</option><option>CSM</option>
+          <option>S1</option><option>S3</option><option>S4</option><option>S5</option><option>S6</option>
+          <option>Alpha CDR</option><option>Bravo CDR</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="dl-priority">
+          <option value="high">🔴 High</option>
+          <option value="med" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Notes</label>
+        <input type="text" id="dl-notes" placeholder="Additional notes...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-deadline')">Cancel</button>
+      <button class="btn btn-gold" onclick="addDeadline()">Add Deadline</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVENT -->
+<div class="modal-overlay" id="modal-add-event">
+  <div class="modal">
+    <div class="modal-title">Add Event</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Event Name</label>
+        <input type="text" id="ev2-name" placeholder="e.g. Military Ball, Unit Inspection">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="ev2-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="ev2-type">
+          <option>Military Ball</option>
+          <option>Unit Inspection</option>
+          <option>Uniform Inspection</option>
+          <option>Competition</option>
+          <option>Community Event</option>
+          <option>Ceremony</option>
+          <option>Training Exercise</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="ev2-loc" placeholder="Gym, Auditorium, TBD...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="ev2-notes" rows="2" placeholder="Details, attire required, etc."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-event')">Cancel</button>
+      <button class="btn btn-gold" onclick="addEvent()">Add Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD BIRTHDAY -->
+<div class="modal-overlay" id="modal-add-birthday">
+  <div class="modal">
+    <div class="modal-title">Add Birthday</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="bd-name" placeholder="Cadet name">
+      </div>
+      <div class="form-group">
+        <label>Position / Rank</label>
+        <input type="text" id="bd-pos" placeholder="e.g. CPT, S1, Alpha CDR">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Birthday (Month/Day)</label>
+        <input type="date" id="bd-date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-birthday')">Cancel</button>
+      <button class="btn btn-gold" onclick="addBirthday()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALERT TOAST -->
+<div class="alert" id="alert-toast"></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+// ─── PASSCODES ───
+const PASSCODES = {
+  BC: 'angel2627',
+  XO: 'nifemi2627',
+  CSM: 'victoria2627',
+  S1: 'xiu2627',
+  S3: 'jay2627',
+  S4: 'dom2627',
+  S5: 'london2627',
+  S6: 'davontae2627',
+  ALPHA_CDR: 'briella2627',
+  BRAVO_CDR: 'eunice2627',
+  BRIGADE: 'carolina2627'
+};
+
+const ROLE_NAMES = {
+  BC: 'LTC Angel Weatherspoon · BC',
+  XO: 'XO Oluwanifemi Ekemode',
+  CSM: 'CSM Victoria Moreno',
+  S1: 'CPT Xiu Chen · S1',
+  S3: 'CPT Jayveon Baskerville Bolar · S3',
+  S4: 'CPT Dominick DeMarco · S4',
+  S5: 'CPT London Mimms · S5',
+  S6: 'CPS Davontae Davis · S6',
+  ALPHA_CDR: 'CPT Briella Cuoco · Alpha CDR',
+  BRAVO_CDR: 'CPT Eunice Adekola · Bravo CDR',
+  BRIGADE: 'LTC Carolina O. · Brigade'
+};
+
+let currentUser = null;
+let calYear = 2026, calMonth = 7; // Aug 2026
+
+// ─── STORAGE ───
+function save(key, val) {
+  localStorage.setItem('jrotc_' + key, JSON.stringify(val));
+}
+function load(key, def = []) {
+  const v = localStorage.getItem('jrotc_' + key);
+  return v ? JSON.parse(v) : def;
+}
+
+// ─── CHANGELOG ───
+function logChange(action) {
+  const logs = load('changelog');
+  logs.unshift({
+    who: currentUser,
+    when: new Date().toLocaleString(),
+    what: action
+  });
+  if (logs.length > 200) logs.length = 200;
+  save('changelog', logs);
+  renderChangelog();
+}
+
+function renderChangelog() {
+  const logs = load('changelog');
+  const el = document.getElementById('changelog-container');
+  const dashEl = document.getElementById('dash-changelog-list');
+  if (!logs.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No changes recorded yet.</div>';
+    dashEl.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No changes logged yet.</div>';
+    return;
+  }
+  const html = logs.map(l =>
+    `<div class="changelog-entry">
+      <span class="who">${l.who}</span>
+      <span class="when">${l.when}</span>
+      <div class="what">${l.what}</div>
+    </div>`
+  ).join('');
+  el.innerHTML = html;
+  dashEl.innerHTML = logs.slice(0, 4).map(l =>
+    `<div class="changelog-entry">
+      <span class="who">${l.who}</span>
+      <span class="when">${l.when}</span>
+      <div class="what">${l.what}</div>
+    </div>`
+  ).join('');
+}
+
+// ─── LOGIN ───
+function doLogin() {
+  const role = document.getElementById('login-role').value;
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  if (!role) { errEl.textContent = 'Please select your position.'; return; }
+  if (PASSCODES[role] !== pass) { errEl.textContent = 'Incorrect passcode. Try again.'; return; }
+  currentUser = ROLE_NAMES[role];
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('nav-user-label').textContent = currentUser;
+  renderAll();
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-role').value = '';
+  document.getElementById('login-error').textContent = '';
+}
+
+// ─── NAVIGATION ───
+function showPage(name) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'calendar') renderCalendar();
+}
+
+// ─── TOAST ───
+function toast(msg) {
+  const el = document.getElementById('alert-toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ─── MODALS ───
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ─── CADET ROSTER ───
+function addCadet() {
+  const cadets = load('cadets');
+  const cadet = {
+    id: Date.now(),
+    fname: document.getElementById('c-fname').value.trim(),
+    lname: document.getElementById('c-lname').value.trim(),
+    rank: document.getElementById('c-rank').value,
+    grade: document.getElementById('c-grade').value,
+    company: document.getElementById('c-company').value,
+    squad: document.getElementById('c-squad').value,
+    position: document.getElementById('c-position').value.trim(),
+    status: 'Active'
+  };
+  if (!cadet.fname || !cadet.lname) { toast('Please enter first and last name.'); return; }
+  cadets.push(cadet);
+  save('cadets', cadets);
+  logChange(`Added cadet: ${cadet.rank} ${cadet.fname} ${cadet.lname} — ${cadet.company.toUpperCase()} Co.`);
+  closeModal('modal-add-cadet');
+  renderRoster('all');
+  updateDashStats();
+  toast('Cadet added!');
+  document.getElementById('c-fname').value = '';
+  document.getElementById('c-lname').value = '';
+  document.getElementById('c-position').value = '';
+}
+
+function deleteCadet(id) {
+  if (!confirm('Remove this cadet?')) return;
+  let cadets = load('cadets');
+  const c = cadets.find(x => x.id === id);
+  cadets = cadets.filter(x => x.id !== id);
+  save('cadets', cadets);
+  logChange(`Removed cadet: ${c ? c.rank + ' ' + c.fname + ' ' + c.lname : id}`);
+  renderRoster('all');
+  updateDashStats();
+  toast('Cadet removed.');
+}
+
+let rosterFilter = 'all';
+function switchRosterTab(tab) {
+  rosterFilter = tab;
+  document.querySelectorAll('#page-roster .tab').forEach((t, i) => {
+    t.classList.toggle('active', ['all','alpha','bravo'][i] === tab);
+  });
+  renderRoster(tab);
+}
+
+function renderRoster(filter) {
+  let cadets = load('cadets');
+  if (filter === 'alpha') cadets = cadets.filter(c => c.company === 'alpha');
+  if (filter === 'bravo') cadets = cadets.filter(c => c.company === 'bravo');
+  const tbody = document.getElementById('roster-tbody');
+  if (!cadets.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No cadets yet.</td></tr>';
+    return;
+  }
+  const coColors = { alpha: 'badge-blue', bravo: 'badge-gold', staff: 'badge-grey', special: 'badge-green' };
+  tbody.innerHTML = cadets.map(c =>
+    `<tr>
+      <td><span class="badge badge-gold">${c.rank}</span></td>
+      <td><strong>${c.lname}</strong>, ${c.fname}</td>
+      <td><span style="font-family:var(--font-mono);font-size:11px;">${c.grade}</span></td>
+      <td><span class="badge ${coColors[c.company]||'badge-grey'}">${c.company.toUpperCase()}</span></td>
+      <td style="font-family:var(--font-mono);font-size:11px;">${c.squad}</td>
+      <td style="font-size:12px;">${c.position||'—'}</td>
+      <td><span class="badge badge-green">${c.status}</span></td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteCadet(${c.id})">✕</button></td>
+    </tr>`
+  ).join('');
+}
+
+// ─── ATTENDANCE ───
+function addSession() {
+  const sessions = load('sessions');
+  const s = {
+    id: Date.now(),
+    name: document.getElementById('s-name').value.trim(),
+    date: document.getElementById('s-date').value,
+    company: document.getElementById('s-company').value,
+    type: document.getElementById('s-type').value,
+    records: {}
+  };
+  if (!s.name || !s.date) { toast('Name and date required.'); return; }
+  sessions.push(s);
+  save('sessions', sessions);
+  logChange(`Created attendance session: "${s.name}" on ${s.date} — ${s.company.toUpperCase()}`);
+  closeModal('modal-add-session');
+  renderSessions();
+  toast('Session created!');
+}
+
+function renderSessions() {
+  const sessions = load('sessions');
+  const el = document.getElementById('sessions-list');
+  if (!sessions.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No sessions logged yet.</div>';
+    return;
+  }
+  el.innerHTML = sessions.slice().reverse().map(s => {
+    const cadets = load('cadets').filter(c => s.company === 'all' || c.company === s.company);
+    const present = Object.values(s.records).filter(r => r === 'P').length;
+    const absent = Object.values(s.records).filter(r => r === 'A').length;
+    const tardy = Object.values(s.records).filter(r => r === 'T').length;
+    return `<div style="border:1px solid var(--border);border-radius:3px;padding:16px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold);">${s.type}</span>
+          <span style="font-weight:600;font-size:14px;margin-left:10px;">${s.name}</span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:10px;">${s.date}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge badge-green">P: ${present}</span>
+          <span class="badge badge-red">A: ${absent}</span>
+          <span class="badge badge-gold">T: ${tardy}</span>
+          <button class="btn btn-outline btn-sm" onclick="toggleSessionDetail(${s.id})">Take Attendance</button>
+          <button class="btn btn-outline btn-sm" onclick="deleteSession(${s.id})">✕</button>
+        </div>
+      </div>
+      <div id="session-detail-${s.id}" style="display:none;">
+        ${cadets.length ? `<table class="tbl"><thead><tr><th>Rank</th><th>Name</th><th>Status</th><th>Note</th></tr></thead><tbody>
+          ${cadets.map(c =>
+            `<tr>
+              <td style="font-family:var(--font-mono);font-size:11px;">${c.rank}</td>
+              <td>${c.lname}, ${c.fname}</td>
+              <td>
+                <select onchange="markAttendance(${s.id},${c.id},this.value)" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--cream);font-family:var(--font-mono);font-size:11px;padding:4px 8px;border-radius:3px;">
+                  <option value="">—</option>
+                  <option value="P" ${s.records[c.id]==='P'?'selected':''}>Present</option>
+                  <option value="A" ${s.records[c.id]==='A'?'selected':''}>Absent</option>
+                  <option value="T" ${s.records[c.id]==='T'?'selected':''}>Tardy</option>
+                  <option value="E" ${s.records[c.id]==='E'?'selected':''}>Excused</option>
+                </select>
+              </td>
+              <td><input type="text" placeholder="reason..." value="${s.records[c.id+'_note']||''}" onchange="markNote(${s.id},${c.id},this.value)" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--cream);font-family:var(--font-body);font-size:12px;padding:4px 8px;border-radius:3px;width:100%;"></td>
+            </tr>`
+          ).join('')}
+        </tbody></table>` : '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No cadets in this company yet. Add cadets first.</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSessionDetail(id) {
+  const el = document.getElementById('session-detail-' + id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function markAttendance(sessionId, cadetId, val) {
+  const sessions = load('sessions');
+  const s = sessions.find(x => x.id === sessionId);
+  if (s) {
+    s.records[cadetId] = val;
+    save('sessions', sessions);
+    logChange(`Marked ${cadetId} as ${val} in session ${sessionId}`);
+    renderSessions();
+  }
+}
+
+function markNote(sessionId, cadetId, val) {
+  const sessions = load('sessions');
+  const s = sessions.find(x => x.id === sessionId);
+  if (s) {
+    s.records[cadetId + '_note'] = val;
+    save('sessions', sessions);
+  }
+}
+
+function deleteSession(id) {
+  if (!confirm('Delete this session?')) return;
+  let sessions = load('sessions');
+  sessions = sessions.filter(x => x.id !== id);
+  save('sessions', sessions);
+  logChange(`Deleted attendance session ID: ${id}`);
+  renderSessions();
+  toast('Session deleted.');
+}
+
+// ─── BEHAVIOR ───
+const BEHAVIOR_TYPES = {
+  commendation: ['badge-green', '⭐ Commendation'],
+  correction: ['badge-red', '⚠ Correction'],
+  tardiness: ['badge-gold', '⏱ Tardiness'],
+  uniform: ['badge-gold', '👔 Uniform Issue'],
+  insubordination: ['badge-red', '🔴 Insubordination'],
+  leadership: ['badge-green', '🌟 Leadership']
+};
+
+function addBehavior() {
+  const logs = load('behaviors');
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('b-date').value,
+    cadet: document.getElementById('b-cadet').value.trim(),
+    type: document.getElementById('b-type').value,
+    desc: document.getElementById('b-desc').value.trim(),
+    loggedBy: currentUser
+  };
+  if (!entry.cadet || !entry.date) { toast('Date and cadet name required.'); return; }
+  logs.push(entry);
+  save('behaviors', logs);
+  logChange(`Behavior log — ${entry.cadet} · ${BEHAVIOR_TYPES[entry.type]?.[1]||entry.type}`);
+  closeModal('modal-add-behavior');
+  renderBehavior();
+  updateDashStats();
+  toast('Behavior entry saved.');
+  document.getElementById('b-cadet').value = '';
+  document.getElementById('b-desc').value = '';
+}
+
+function renderBehavior() {
+  const logs = load('behaviors');
+  const tbody = document.getElementById('behavior-tbody');
+  if (!logs.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No entries yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = logs.slice().reverse().map(l => {
+    const [cls, label] = BEHAVIOR_TYPES[l.type] || ['badge-grey', l.type];
+    return `<tr>
+      <td style="font-family:var(--font-mono);font-size:11px;">${l.date}</td>
+      <td><strong>${l.cadet}</strong></td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td style="font-size:12px;">${l.desc}</td>
+      <td style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${l.loggedBy}</td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteBehavior(${l.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteBehavior(id) {
+  if (!confirm('Delete this entry?')) return;
+  let logs = load('behaviors');
+  logs = logs.filter(x => x.id !== id);
+  save('behaviors', logs);
+  logChange(`Deleted behavior log ID: ${id}`);
+  renderBehavior();
+  updateDashStats();
+  toast('Entry deleted.');
+}
+
+// ─── EVALUATIONS ───
+function addEval() {
+  const evals = load('evals');
+  const e = {
+    id: Date.now(),
+    date: document.getElementById('ev-date').value,
+    cadet: document.getElementById('ev-cadet').value.trim(),
+    category: document.getElementById('ev-cat').value,
+    score: document.getElementById('ev-score').value,
+    notes: document.getElementById('ev-notes').value.trim(),
+    by: currentUser
+  };
+  if (!e.cadet || !e.date) { toast('Date and cadet required.'); return; }
+  evals.push(e);
+  save('evals', evals);
+  logChange(`Evaluation saved — ${e.cadet} · ${e.category} · ${e.score}/100`);
+  closeModal('modal-add-eval');
+  renderEvals();
+  toast('Evaluation saved!');
+  document.getElementById('ev-cadet').value = '';
+  document.getElementById('ev-notes').value = '';
+}
+
+function renderEvals() {
+  const evals = load('evals');
+  const tbody = document.getElementById('eval-tbody');
+  if (!evals.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No evaluations yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = evals.slice().reverse().map(e => {
+    const score = parseInt(e.score);
+    const cls = score >= 85 ? 'badge-green' : score >= 70 ? 'badge-gold' : 'badge-red';
+    return `<tr>
+      <td style="font-family:var(--font-mono);font-size:11px;">${e.date}</td>
+      <td><strong>${e.cadet}</strong></td>
+      <td style="font-size:12px;">${e.category}</td>
+      <td><span class="badge ${cls}">${e.score}/100</span></td>
+      <td style="font-size:12px;">${e.notes}</td>
+      <td style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${e.by}</td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteEval(${e.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteEval(id) {
+  let evals = load('evals');
+  evals = evals.filter(x => x.id !== id);
+  save('evals', evals);
+  logChange(`Deleted evaluation ID: ${id}`);
+  renderEvals();
+  toast('Evaluation deleted.');
+}
+
+// ─── UNIFORM ───
+function addUniform() {
+  const logs = load('uniforms');
+  const u = {
+    id: Date.now(),
+    date: document.getElementById('u-date').value,
+    cadet: document.getElementById('u-cadet').value.trim(),
+    cover: document.getElementById('u-cover').value,
+    shirt: document.getElementById('u-shirt').value,
+    trousers: document.getElementById('u-trousers').value,
+    boots: document.getElementById('u-boots').value,
+    ribbons: document.getElementById('u-ribbons').value,
+    nametape: document.getElementById('u-nametape').value,
+    score: document.getElementById('u-score').value,
+    notes: document.getElementById('u-notes').value.trim(),
+    by: currentUser
+  };
+  if (!u.cadet || !u.date) { toast('Date and cadet required.'); return; }
+  logs.push(u);
+  save('uniforms', logs);
+  logChange(`Uniform inspection logged — ${u.cadet} · Score: ${u.score}`);
+  closeModal('modal-add-uniform');
+  renderUniforms();
+  toast('Inspection logged!');
+  document.getElementById('u-cadet').value = '';
+  document.getElementById('u-notes').value = '';
+}
+
+function renderUniforms() {
+  const logs = load('uniforms');
+  const tbody = document.getElementById('uniform-tbody');
+  if (!logs.length) {
+    tbody.innerHTML = '<tr><td colspan="11" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No inspections logged yet.</td></tr>';
+    return;
+  }
+  const cell = v => v.startsWith('✓') ? `<span class="badge badge-green">✓</span>` : v.startsWith('✗') ? `<span class="badge badge-red">✗</span>` : `<span class="badge badge-grey">N/A</span>`;
+  tbody.innerHTML = logs.slice().reverse().map(u => {
+    const score = parseInt(u.score);
+    const cls = score >= 85 ? 'badge-green' : score >= 70 ? 'badge-gold' : 'badge-red';
+    return `<tr>
+      <td style="font-family:var(--font-mono);font-size:11px;">${u.date}</td>
+      <td><strong>${u.cadet}</strong></td>
+      <td>${cell(u.cover)}</td>
+      <td>${cell(u.shirt)}</td>
+      <td>${cell(u.trousers)}</td>
+      <td>${cell(u.boots)}</td>
+      <td>${cell(u.ribbons)}</td>
+      <td>${cell(u.nametape)}</td>
+      <td><span class="badge ${cls}">${u.score}</span></td>
+      <td style="font-size:11px;">${u.notes||'—'}</td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteUniform(${u.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteUniform(id) {
+  let logs = load('uniforms');
+  logs = logs.filter(x => x.id !== id);
+  save('uniforms', logs);
+  logChange(`Deleted uniform inspection ID: ${id}`);
+  renderUniforms();
+  toast('Deleted.');
+}
+
+// ─── RIBBONS ───
+function addRibbon() {
+  const logs = load('ribbons');
+  const r = {
+    id: Date.now(),
+    cadet: document.getElementById('r-cadet').value.trim(),
+    rank: document.getElementById('r-rank').value,
+    ribbons: document.getElementById('r-ribbons').value.trim(),
+    date: document.getElementById('r-date').value,
+    by: currentUser
+  };
+  if (!r.cadet) { toast('Cadet name required.'); return; }
+  logs.push(r);
+  save('ribbons', logs);
+  logChange(`Ribbon awarded — ${r.cadet} · ${r.ribbons}`);
+  closeModal('modal-add-ribbon');
+  renderRibbons();
+  toast('Ribbon record saved!');
+  document.getElementById('r-cadet').value = '';
+  document.getElementById('r-ribbons').value = '';
+}
+
+function renderRibbons() {
+  const logs = load('ribbons');
+  const tbody = document.getElementById('ribbon-tbody');
+  if (!logs.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No ribbon records yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = logs.slice().reverse().map(r =>
+    `<tr>
+      <td><strong>${r.cadet}</strong></td>
+      <td><span class="badge badge-gold">${r.rank}</span></td>
+      <td style="font-size:12px;">${r.ribbons}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;">${r.date}</td>
+      <td style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${r.by}</td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteRibbon(${r.id})">✕</button></td>
+    </tr>`
+  ).join('');
+}
+
+function deleteRibbon(id) {
+  let logs = load('ribbons');
+  logs = logs.filter(x => x.id !== id);
+  save('ribbons', logs);
+  logChange(`Deleted ribbon record ID: ${id}`);
+  renderRibbons();
+  toast('Deleted.');
+}
+
+// ─── DEADLINES ───
+function addDeadline() {
+  const dls = load('deadlines');
+  const d = {
+    id: Date.now(),
+    name: document.getElementById('dl-name').value.trim(),
+    date: document.getElementById('dl-date').value,
+    assign: document.getElementById('dl-assign').value,
+    priority: document.getElementById('dl-priority').value,
+    notes: document.getElementById('dl-notes').value.trim(),
+    addedBy: currentUser,
+    done: false
+  };
+  if (!d.name || !d.date) { toast('Name and date required.'); return; }
+  dls.push(d);
+  save('deadlines', dls);
+  logChange(`Deadline added: "${d.name}" due ${d.date} — Assigned: ${d.assign}`);
+  closeModal('modal-add-deadline');
+  renderDeadlines();
+  updateDashStats();
+  toast('Deadline added!');
+  document.getElementById('dl-name').value = '';
+  document.getElementById('dl-notes').value = '';
+}
+
+function renderDeadlines() {
+  const dls = load('deadlines').filter(d => !d.done);
+  const el = document.getElementById('deadlines-list');
+  const dashEl = document.getElementById('dash-deadlines-list');
+  if (!dls.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No active deadlines.</div>';
+    dashEl.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No deadlines yet.</div>';
+    return;
+  }
+  const sorted = dls.slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+  const html = sorted.map(d => {
+    const days = Math.ceil((new Date(d.date) - new Date()) / 86400000);
+    const cls = days <= 3 ? 'badge-red' : days <= 7 ? 'badge-gold' : 'badge-green';
+    const pIcon = d.priority === 'high' ? '🔴' : d.priority === 'med' ? '🟡' : '🟢';
+    return `<div class="deadline-item">
+      <div>
+        <div class="deadline-name">${pIcon} <strong>${d.name}</strong></div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:3px;">Assigned: ${d.assign} · Added by ${d.addedBy}</div>
+        ${d.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${d.notes}</div>` : ''}
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-left:16px;">
+        <div class="deadline-due">${d.date}</div>
+        <span class="badge ${cls}">${days > 0 ? days + ' days left' : days === 0 ? 'TODAY' : 'OVERDUE'}</span>
+        <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;">
+          <button class="btn btn-green btn-sm" onclick="markDeadlineDone(${d.id})">✓ Done</button>
+          <button class="btn btn-outline btn-sm" onclick="deleteDeadline(${d.id})">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML = html;
+  dashEl.innerHTML = sorted.slice(0,3).map(d => {
+    const days = Math.ceil((new Date(d.date) - new Date()) / 86400000);
+    const cls = days <= 3 ? 'badge-red' : days <= 7 ? 'badge-gold' : 'badge-green';
+    return `<div class="deadline-item">
+      <div class="deadline-name" style="font-size:12px;">${d.name}</div>
+      <span class="badge ${cls}">${days > 0 ? days + 'd' : 'TODAY'}</span>
+    </div>`;
+  }).join('');
+}
+
+function markDeadlineDone(id) {
+  let dls = load('deadlines');
+  const d = dls.find(x => x.id === id);
+  if (d) { d.done = true; save('deadlines', dls); logChange(`Deadline marked complete: "${d.name}"`); }
+  renderDeadlines();
+  updateDashStats();
+  toast('Marked as done!');
+}
+
+function deleteDeadline(id) {
+  let dls = load('deadlines');
+  dls = dls.filter(x => x.id !== id);
+  save('deadlines', dls);
+  logChange(`Deleted deadline ID: ${id}`);
+  renderDeadlines();
+  updateDashStats();
+  toast('Deleted.');
+}
+
+// ─── EVENTS ───
+function addEvent() {
+  const events = load('events');
+  const e = {
+    id: Date.now(),
+    name: document.getElementById('ev2-name').value.trim(),
+    date: document.getElementById('ev2-date').value,
+    type: document.getElementById('ev2-type').value,
+    loc: document.getElementById('ev2-loc').value.trim(),
+    notes: document.getElementById('ev2-notes').value.trim(),
+    addedBy: currentUser
+  };
+  if (!e.name || !e.date) { toast('Name and date required.'); return; }
+  events.push(e);
+  save('events', events);
+  logChange(`Event added: "${e.name}" on ${e.date}`);
+  closeModal('modal-add-event');
+  renderEvents();
+  updateDashStats();
+  toast('Event added!');
+  document.getElementById('ev2-name').value = '';
+  document.getElementById('ev2-loc').value = '';
+  document.getElementById('ev2-notes').value = '';
+}
+
+function renderEvents() {
+  const events = load('events');
+  const tbody = document.getElementById('events-tbody');
+  const dashEl = document.getElementById('dash-events-list');
+  if (!events.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No events yet.</td></tr>';
+    dashEl.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No events yet.</div>';
+    return;
+  }
+  const sorted = events.slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+  tbody.innerHTML = sorted.map(e =>
+    `<tr>
+      <td><strong>${e.name}</strong></td>
+      <td style="font-family:var(--font-mono);font-size:11px;">${e.date}</td>
+      <td><span class="badge badge-blue">${e.type}</span></td>
+      <td style="font-size:12px;">${e.loc||'TBD'}</td>
+      <td style="font-size:12px;">${e.notes||'—'}</td>
+      <td style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${e.addedBy}</td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteEvent(${e.id})">✕</button></td>
+    </tr>`
+  ).join('');
+  const upcoming = sorted.filter(e => new Date(e.date) >= new Date()).slice(0,4);
+  dashEl.innerHTML = upcoming.length ? upcoming.map(e => {
+    const days = Math.ceil((new Date(e.date) - new Date()) / 86400000);
+    return `<div class="deadline-item">
+      <div><div style="font-size:13px;font-weight:600;">${e.name}</div><div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${e.type}</div></div>
+      <span class="badge badge-blue">${days} days</span>
+    </div>`;
+  }).join('') : '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No upcoming events.</div>';
+}
+
+function deleteEvent(id) {
+  let events = load('events');
+  events = events.filter(x => x.id !== id);
+  save('events', events);
+  logChange(`Deleted event ID: ${id}`);
+  renderEvents();
+  updateDashStats();
+  toast('Event deleted.');
+}
+
+// ─── BIRTHDAYS ───
+function addBirthday() {
+  const bds = load('birthdays');
+  const b = {
+    id: Date.now(),
+    name: document.getElementById('bd-name').value.trim(),
+    pos: document.getElementById('bd-pos').value.trim(),
+    date: document.getElementById('bd-date').value,
+    addedBy: currentUser
+  };
+  if (!b.name || !b.date) { toast('Name and date required.'); return; }
+  bds.push(b);
+  save('birthdays', bds);
+  logChange(`Birthday added: ${b.name}`);
+  closeModal('modal-add-birthday');
+  renderBirthdays();
+  toast('Birthday saved!');
+  document.getElementById('bd-name').value = '';
+  document.getElementById('bd-pos').value = '';
+}
+
+function daysUntilBirthday(dateStr) {
+  const today = new Date();
+  const bd = new Date(dateStr);
+  const next = new Date(today.getFullYear(), bd.getMonth(), bd.getDate());
+  if (next < today) next.setFullYear(today.getFullYear() + 1);
+  return Math.ceil((next - today) / 86400000);
+}
+
+function renderBirthdays() {
+  const bds = load('birthdays');
+  const tbody = document.getElementById('birthdays-tbody');
+  const dashEl = document.getElementById('dash-birthdays-list');
+  if (!bds.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;text-align:center;padding:24px;">No birthdays logged yet.</td></tr>';
+    dashEl.innerHTML = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No birthdays logged yet.</div>';
+    return;
+  }
+  const sorted = bds.slice().sort((a,b) => daysUntilBirthday(a.date) - daysUntilBirthday(b.date));
+  tbody.innerHTML = sorted.map(b => {
+    const days = daysUntilBirthday(b.date);
+    const d = new Date(b.date);
+    const cls = days <= 7 ? 'badge-gold' : 'badge-grey';
+    return `<tr>
+      <td><strong>${b.name}</strong></td>
+      <td style="font-family:var(--font-mono);font-size:11px;">${b.pos}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;">${d.toLocaleDateString('en-US',{month:'long',day:'numeric'})}</td>
+      <td><span class="badge ${cls}">${days === 0 ? '🎂 TODAY!' : days + ' days'}</span></td>
+      <td class="no-print"><button class="btn btn-outline btn-sm" onclick="deleteBirthday(${b.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+  dashEl.innerHTML = sorted.slice(0,4).map(b => {
+    const days = daysUntilBirthday(b.date);
+    const d = new Date(b.date);
+    return `<div class="deadline-item">
+      <div><div style="font-size:13px;font-weight:600;">${b.name}</div><div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${b.pos}</div></div>
+      <div style="text-align:right;"><span class="badge badge-gold">${days === 0 ? '🎂 TODAY' : days + 'd'}</span><div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function deleteBirthday(id) {
+  let bds = load('birthdays');
+  bds = bds.filter(x => x.id !== id);
+  save('birthdays', bds);
+  logChange(`Deleted birthday ID: ${id}`);
+  renderBirthdays();
+  toast('Deleted.');
+}
+
+// ─── CALENDAR ───
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = MONTHS[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('cal-grid');
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const events = load('events');
+  const deadlines = load('deadlines').filter(d => !d.done);
+  const birthdays = load('birthdays');
+  let html = days.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const total = new Date(calYear, calMonth + 1, 0).getDate();
+  for (let i = 0; i < first; i++) html += `<div class="cal-day empty"></div>`;
+  const today = new Date();
+  for (let day = 1; day <= total; day++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const hasEvent = events.some(e => e.date === dateStr);
+    const hasDl = deadlines.some(d => d.date === dateStr);
+    const hasBd = birthdays.some(b => { const bd = new Date(b.date); return bd.getMonth() === calMonth && bd.getDate() === day; });
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === day;
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    if (hasDl) cls += ' deadline';
+    else if (hasEvent || hasBd) cls += ' has-event';
+    html += `<div class="${cls}" onclick="showCalDay('${dateStr}', ${day})">
+      <div class="cal-day-num">${day}</div>
+      <div>${hasEvent ? '<span style="font-size:8px;color:var(--gold);">★</span>' : ''}${hasDl ? '<span style="font-size:8px;color:#e74c3c;">▷</span>' : ''}${hasBd ? '<span style="font-size:8px;color:#a29bfe;">♦</span>' : ''}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function showCalDay(dateStr, day) {
+  const events = load('events').filter(e => e.date === dateStr);
+  const deadlines = load('deadlines').filter(d => d.date === dateStr && !d.done);
+  const birthdays = load('birthdays').filter(b => {
+    const bd = new Date(b.date);
+    const d = new Date(dateStr);
+    return bd.getMonth() === d.getMonth() && bd.getDate() === d.getDate();
+  });
+  const detail = document.getElementById('cal-day-detail');
+  const body = document.getElementById('cal-detail-body');
+  document.getElementById('cal-detail-title').textContent = MONTHS[calMonth] + ' ' + day + ', ' + calYear;
+  let html = '';
+  if (!events.length && !deadlines.length && !birthdays.length) {
+    html = '<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">Nothing scheduled on this day.</div>';
+  }
+  events.forEach(e => html += `<div style="padding:8px 0;border-bottom:1px solid var(--border);">★ <strong>${e.name}</strong> <span class="badge badge-blue" style="margin-left:8px;">${e.type}</span><div style="font-size:12px;color:var(--muted);margin-top:2px;">${e.loc||''} ${e.notes||''}</div></div>`);
+  deadlines.forEach(d => html += `<div style="padding:8px 0;border-bottom:1px solid var(--border);">▷ <strong>DEADLINE: ${d.name}</strong> <span class="badge badge-red" style="margin-left:8px;">Due</span><div style="font-size:12px;color:var(--muted);margin-top:2px;">Assigned: ${d.assign}</div></div>`);
+  birthdays.forEach(b => html += `<div style="padding:8px 0;">♦ 🎂 <strong>${b.name}</strong> — Birthday! <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${b.pos}</span></div>`);
+  body.innerHTML = html;
+  detail.style.display = 'block';
+}
+
+function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
+
+// ─── DASHBOARD STATS ───
+function updateDashStats() {
+  document.getElementById('stat-cadets').textContent = load('cadets').length;
+  document.getElementById('stat-events').textContent = load('events').filter(e => new Date(e.date) >= new Date()).length;
+  document.getElementById('stat-deadlines').textContent = load('deadlines').filter(d => !d.done).length;
+  document.getElementById('stat-behaviors').textContent = load('behaviors').length;
+}
+
+// ─── PRINT ROSTERS ───
+function buildRosterHTML(filter, date, title) {
+  let cadets = load('cadets');
+  if (filter === 'alpha') cadets = cadets.filter(c => c.company === 'alpha');
+  if (filter === 'bravo') cadets = cadets.filter(c => c.company === 'bravo');
+  const cdrName = filter === 'alpha' ? 'CPT Briella Cuoco' : filter === 'bravo' ? 'CPT Eunice Adekola' : 'LTC Angel Weatherspoon';
+  const fsgtName = filter === 'alpha' ? 'Jos\'yah Clark' : filter === 'bravo' ? 'Ahmir Bradley' : '—';
+
+  // Group by squad
+  const squads = {};
+  cadets.forEach(c => {
+    const sq = c.squad || 'Unassigned';
+    if (!squads[sq]) squads[sq] = [];
+    squads[sq].push(c);
+  });
+
+  let rows = '';
+  let num = 1;
+  if (!cadets.length) {
+    rows = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#888;">No cadets added to this company yet.</td></tr>`;
+  } else {
+    Object.keys(squads).sort().forEach(sq => {
+      rows += `<tr style="background:#f0ede6;"><td colspan="7" style="padding:6px 10px;font-weight:700;font-size:11px;letter-spacing:2px;border-bottom:1px solid #ccc;">◈ ${sq}</td></tr>`;
+      squads[sq].forEach(c => {
+        rows += `<tr>
+          <td style="text-align:center;">${num++}</td>
+          <td>${c.rank}</td>
+          <td style="font-weight:600;">${c.lname}, ${c.fname}</td>
+          <td style="text-align:center;"><span style="display:inline-block;width:22px;height:22px;border:1.5px solid #333;border-radius:2px;"></span></td>
+          <td style="text-align:center;"><span style="display:inline-block;width:22px;height:22px;border:1.5px solid #333;border-radius:2px;"></span></td>
+          <td style="text-align:center;"><span style="display:inline-block;width:22px;height:22px;border:1.5px solid #333;border-radius:2px;"></span></td>
+          <td></td>
+        </tr>`;
+      });
+    });
+  }
+
+  return `
+    <div style="font-family:'IBM Plex Mono',monospace;color:#000;background:white;padding:24px;max-width:900px;margin:0 auto;">
+      <div style="text-align:center;border-bottom:2px solid #0a1628;padding-bottom:12px;margin-bottom:16px;">
+        <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#555;">Air Force Academy High School · JROTC</div>
+        <div style="font-size:20px;font-weight:900;font-family:'Playfair Display',serif;margin:4px 0;">${title}</div>
+        <div style="font-size:10px;letter-spacing:2px;color:#555;">ACADEMIC YEAR 2026–2027 · FORMATION / ATTENDANCE ROSTER</div>
+      </div>
+      <div style="display:flex;gap:32px;margin-bottom:16px;font-size:12px;">
+        <div><strong>Date:</strong> ${date || '____________________'}</div>
+        <div><strong>Formation:</strong> ____________________</div>
+        <div><strong>Time:</strong> ____________</div>
+        <div><strong>Location:</strong> ____________________</div>
+      </div>
+      <div style="display:flex;gap:32px;margin-bottom:16px;font-size:12px;">
+        <div><strong>Commanding Officer:</strong> ${cdrName}</div>
+        <div><strong>First Sergeant:</strong> ${fsgtName}</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;">
+        <thead>
+          <tr style="background:#0a1628;color:white;">
+            <th style="padding:8px;text-align:center;width:40px;">#</th>
+            <th style="padding:8px;text-align:left;width:60px;">Rank</th>
+            <th style="padding:8px;text-align:left;">Name (Last, First)</th>
+            <th style="padding:8px;text-align:center;width:80px;">Present</th>
+            <th style="padding:8px;text-align:center;width:80px;">Absent</th>
+            <th style="padding:8px;text-align:center;width:80px;">Tardy</th>
+            <th style="padding:8px;text-align:left;">Reason / Notes</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;">
+        <tr>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Present:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Absent:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Tardy:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Strength:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>% Present:</strong> _______</td>
+        </tr>
+      </table>
+      <div style="display:flex;gap:40px;margin-top:32px;">
+        <div style="flex:1;border-top:1px solid #000;padding-top:6px;font-size:11px;">
+          <div>Signature: ______________________________</div>
+          <div style="margin-top:4px;">Print Name: ______________________________</div>
+          <div style="margin-top:4px;">Title: Commander / First Sergeant</div>
+        </div>
+        <div style="flex:1;border-top:1px solid #000;padding-top:6px;font-size:11px;">
+          <div>Verified By: ______________________________</div>
+          <div style="margin-top:4px;">Print Name: ______________________________</div>
+          <div style="margin-top:4px;">Title: ______________________________</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:24px;font-size:9px;color:#888;letter-spacing:2px;">
+        AFAH JROTC · AY 2026–2027 · ${title} · Generated by Command System · Internal Use Only
+      </div>
+    </div>`;
+}
+
+function previewRoster(filter) {
+  const titles = { alpha: 'Alpha Company', bravo: 'Bravo Company', all: 'Full Battalion' };
+  const html = buildRosterHTML(filter, new Date().toLocaleDateString(), titles[filter]);
+  document.getElementById('roster-preview-area').style.display = 'block';
+  document.getElementById('preview-title').textContent = titles[filter] + ' — Preview';
+  document.getElementById('roster-preview-content').innerHTML = html;
+  document.getElementById('roster-preview-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+function printRoster(filter) {
+  const titles = { alpha: 'Alpha Company', bravo: 'Bravo Company', all: 'Full Battalion' };
+  const html = buildRosterHTML(filter, new Date().toLocaleDateString(), titles[filter]);
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+      body { margin: 0; padding: 20px; font-family: 'IBM Plex Mono', monospace; }
+      @media print { body { padding: 0; } }
+    </style>
+  </head><body>${html}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+
+function printBlankRoster() {
+  const rows = Array.from({length: 30}, (_,i) =>
+    `<tr style="height:32px;">
+      <td style="text-align:center;border:1px solid #ccc;padding:4px;">${i+1}</td>
+      <td style="border:1px solid #ccc;padding:4px;"></td>
+      <td style="border:1px solid #ccc;padding:4px;"></td>
+      <td style="text-align:center;border:1px solid #ccc;padding:4px;"><span style="display:inline-block;width:22px;height:22px;border:1.5px solid #333;border-radius:2px;"></span></td>
+      <td style="text-align:center;border:1px solid #ccc;padding:4px;"><span style="display:inline-block;width:22px;height:22px;border:1.5px solid #333;border-radius:2px;"></span></td>
+      <td style="text-align:center;border:1px solid #ccc;padding:4px;"><span style="display:inline-block;width:22px;height:22px;border:1.5px solid #333;border-radius:2px;"></span></td>
+      <td style="border:1px solid #ccc;padding:4px;"></td>
+    </tr>`
+  ).join('');
+  const html = `
+    <div style="font-family:'IBM Plex Mono',monospace;color:#000;background:white;padding:24px;max-width:900px;margin:0 auto;">
+      <div style="text-align:center;border-bottom:2px solid #0a1628;padding-bottom:12px;margin-bottom:16px;">
+        <div style="font-size:10px;letter-spacing:4px;">AIR FORCE ACADEMY HIGH SCHOOL · JROTC</div>
+        <div style="font-size:22px;font-weight:900;font-family:serif;margin:4px 0;">Formation Attendance Roster</div>
+        <div style="font-size:10px;letter-spacing:2px;color:#555;">AY 2026–2027 · BLANK FORM</div>
+      </div>
+      <div style="display:flex;gap:32px;margin-bottom:14px;font-size:12px;">
+        <div><strong>Company:</strong> ________________</div>
+        <div><strong>Date:</strong> ________________</div>
+        <div><strong>Formation:</strong> ________________</div>
+        <div><strong>Time:</strong> ________</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px;">
+        <thead><tr style="background:#0a1628;color:white;">
+          <th style="padding:8px;width:40px;">#</th>
+          <th style="padding:8px;text-align:left;width:70px;">Rank</th>
+          <th style="padding:8px;text-align:left;">Name (Last, First)</th>
+          <th style="padding:8px;text-align:center;width:80px;">Present</th>
+          <th style="padding:8px;text-align:center;width:80px;">Absent</th>
+          <th style="padding:8px;text-align:center;width:80px;">Tardy</th>
+          <th style="padding:8px;text-align:left;">Reason / Notes</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;">
+        <tr>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Present:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Absent:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Tardy:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>Total Strength:</strong> _______</td>
+          <td style="padding:6px;border:1px solid #ccc;"><strong>% Present:</strong> _______</td>
+        </tr>
+      </table>
+      <div style="display:flex;gap:40px;margin-top:32px;">
+        <div style="flex:1;border-top:1px solid #000;padding-top:6px;font-size:11px;">
+          <div>Signature: ______________________________</div>
+          <div style="margin-top:4px;">Print Name: ______________________________</div>
+          <div style="margin-top:4px;">Title: ______________________________</div>
+        </div>
+        <div style="flex:1;border-top:1px solid #000;padding-top:6px;font-size:11px;">
+          <div>Verified By: ______________________________</div>
+          <div style="margin-top:4px;">Print Name: ______________________________</div>
+          <div style="margin-top:4px;">Title: ______________________________</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:24px;font-size:9px;color:#888;letter-spacing:2px;">AFAH JROTC · AY 2026–2027 · Blank Formation Sheet · Internal Use Only</div>
+    </div>`;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head>
+    <style>body{margin:0;padding:20px;}@media print{body{padding:0;}}</style>
+  </head><body>${html}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+
+// ─── RENDER ALL ───
+function renderAll() {
+  renderChangelog();
+  renderRoster('all');
+  renderSessions();
+  renderBehavior();
+  renderEvals();
+  renderUniforms();
+  renderRibbons();
+  renderDeadlines();
+  renderEvents();
+  renderBirthdays();
+  updateDashStats();
+}
+</script>
+</body>
+</html>
