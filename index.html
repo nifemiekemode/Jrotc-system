@@ -557,6 +557,9 @@
     <label class="login-label">Select Your Position</label>
     <select class="login-select" id="login-role">
       <option value="">— Select Position —</option>
+      <option value="SAI">SAI — Senior Army Instructor (Lt. Col. Bryant)</option>
+      <option value="AI">AI — Army Instructor (SFC Pearlie Aaron)</option>
+      <option value="CPL_CHAVEZ">CPL — Corporal (Gerardo Chavez)</option>
       <option value="BC">BC — Battalion Commander (Angel Weatherspoon)</option>
       <option value="XO">XO — Executive Officer (Oluwanifemi Ekemode)</option>
       <option value="CSM">CSM — Command Sergeant Major (Victoria Moreno)</option>
@@ -1484,6 +1487,8 @@
 <script>
 // ─── PASSCODES ───
 const PASSCODES = {
+  SAI: 'bryant2627',
+  AI: 'aaron2627',
   BC: 'angel2627',
   XO: 'nifemi2627',
   CSM: 'victoria2627',
@@ -1494,10 +1499,13 @@ const PASSCODES = {
   S6: 'davontae2627',
   ALPHA_CDR: 'briella2627',
   BRAVO_CDR: 'eunice2627',
-  BRIGADE: 'carolina2627'
+  BRIGADE: 'carolina2627',
+  CPL_CHAVEZ: 'chavez2627'
 };
 
 const ROLE_NAMES = {
+  SAI: 'Lt. Col. Bryant · Senior Army Instructor',
+  AI: 'SFC Pearlie Aaron · Army Instructor',
   BC: 'LTC Angel Weatherspoon · BC',
   XO: 'XO Oluwanifemi Ekemode',
   CSM: 'CSM Victoria Moreno',
@@ -1508,7 +1516,8 @@ const ROLE_NAMES = {
   S6: 'CPS Davontae Davis · S6',
   ALPHA_CDR: 'CPT Briella Cuoco · Alpha CDR',
   BRAVO_CDR: 'CPT Eunice Adekola · Bravo CDR',
-  BRIGADE: 'LTC Carolina O. · Brigade'
+  BRIGADE: 'LTC Carolina O. · Brigade',
+  CPL_CHAVEZ: 'CPL Gerardo Chavez'
 };
 
 let currentUser = null;
